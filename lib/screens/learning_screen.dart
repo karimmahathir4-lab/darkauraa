@@ -5,6 +5,7 @@ import '../data/lessons.dart';
 import '../drills/drill_base.dart';
 import '../theme.dart';
 import '../localization.dart';
+import 'pro_screen.dart';
 import 'training_screen.dart';
 import 'widgets.dart';
 
@@ -74,10 +75,18 @@ class LearningScreen extends StatelessWidget {
 
   Widget _lessonTile(BuildContext context, Lesson lesson) {
     final done = state.completedLessons.contains(lesson.id);
+    final isLocked = lesson.isPro && !state.isPro;
     return AuraCard(
         child: InkWell(
-      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-          builder: (_) => LessonPage(state: state, lesson: lesson))),
+      onTap: () {
+        if (isLocked) {
+          Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => ProScreen(state: state)));
+          return;
+        }
+        Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => LessonPage(state: state, lesson: lesson)));
+      },
       child: Row(children: <Widget>[
         SizedBox.square(
             dimension: 43,
@@ -87,8 +96,17 @@ class LearningScreen extends StatelessWidget {
                   strokeWidth: 3,
                   color: AuraColors.red,
                   backgroundColor: const Color(0xFF303030)),
-              Icon(done ? Icons.check : Icons.menu_book,
-                  color: done ? AuraColors.red : AuraColors.secondary,
+              Icon(
+                  isLocked
+                      ? Icons.lock_outline
+                      : done
+                          ? Icons.check
+                          : Icons.menu_book,
+                  color: isLocked
+                      ? const Color(0xFFFFD700)
+                      : done
+                          ? AuraColors.red
+                          : AuraColors.secondary,
                   size: 18),
             ])),
         const SizedBox(width: 12),
@@ -96,16 +114,50 @@ class LearningScreen extends StatelessWidget {
             child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-              Text(context.tr(lesson.title),
-                  style: const TextStyle(
-                      fontWeight: FontWeight.bold, fontSize: 13)),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(context.tr(lesson.title),
+                        style: const TextStyle(
+                            fontWeight: FontWeight.bold, fontSize: 13)),
+                  ),
+                  if (lesson.isPro && !state.isPro) ...[
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: const Color(0x33FFD700),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: const Color(0x88FFD700)),
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.workspace_premium,
+                              size: 11, color: Color(0xFFFFD700)),
+                          SizedBox(width: 2),
+                          Text('PRO',
+                              style: TextStyle(
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.w900,
+                                  color: Color(0xFFFFD700))),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
               const SizedBox(height: 4),
               Text(
                   '${lesson.minutes} ${context.tr('min read')}${done ? '  •  ${context.tr('Complete')}' : ''}',
                   style: const TextStyle(
                       color: AuraColors.secondary, fontSize: 11)),
             ])),
-        const Icon(Icons.chevron_right, color: AuraColors.secondary),
+        Icon(
+          isLocked ? Icons.lock : Icons.chevron_right,
+          color: isLocked ? const Color(0xFFFFD700) : AuraColors.secondary,
+          size: isLocked ? 18 : 24,
+        ),
       ]),
     ));
   }

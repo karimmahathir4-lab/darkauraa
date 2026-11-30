@@ -8,6 +8,7 @@ import '../data/toggles.dart';
 import '../theme.dart';
 import '../localization.dart';
 import '../widgets/training_reticle.dart';
+import 'widgets.dart';
 
 Future<void> showProfileControls(BuildContext context, AppState state) {
   var selectedGroup = toggleGroups
@@ -125,7 +126,7 @@ Future<void> showProfileControls(BuildContext context, AppState state) {
                                   ),
                                   (Icons.gps_fixed, 'Crosshair'),
                                   (Icons.gamepad_outlined, 'Controls'),
-                                  (Icons.display_settings_outlined, 'Display'),
+                                  (Icons.smartphone_outlined, 'Device Info'),
                                 ];
                                 return Padding(
                                   padding: const EdgeInsets.only(bottom: 6),
@@ -314,24 +315,18 @@ Future<void> showProfileControls(BuildContext context, AppState state) {
                                                                   FontWeight
                                                                       .w600)),
                                                     ),
-                                                    SizedBox(
-                                                      height: 29,
-                                                      child: FittedBox(
-                                                        fit: BoxFit.contain,
-                                                        child: Switch.adaptive(
-                                                          value: enabled,
-                                                          activeTrackColor:
-                                                              AuraColors.red,
-                                                          onChanged: (value) {
-                                                            unawaited(
-                                                                state.setToggle(
-                                                                    item.id,
-                                                                    value));
-                                                            setDialogState(
-                                                                () {});
-                                                          },
-                                                        ),
-                                                      ),
+                                                    AuraSwitch(
+                                                      value: enabled,
+                                                      width: 44,
+                                                      height: 25,
+                                                      onChanged: (value) {
+                                                        unawaited(
+                                                            state.setToggle(
+                                                                item.id,
+                                                                value));
+                                                        setDialogState(
+                                                            () {});
+                                                      },
                                                     ),
                                                   ]),
                                                   if (enabled) ...<Widget>[
@@ -410,6 +405,66 @@ Widget _buildEditor(BuildContext context, SetupToggle item, AppState state,
           ),
         ],
       );
+    case 'ball_colors':
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          _colorEditor(context.tr('Ball color palette'), 'ball_color', state),
+        ],
+      );
+    case 'ball_settings':
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          _rangeEditor(context.tr('Ball size'), 'ball_size', state, 10, 60, ' px'),
+          const SizedBox(height: 2),
+          _rangeEditor(context.tr('Ball opacity'), 'ball_opacity', state, 10, 100, '%'),
+        ],
+      );
+    case 'hide_ball':
+      final isOverlayOn = state.toggle('ball_overlay');
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          _InlineNote(
+              text: context.tr(
+                  'Quickly toggle or hide ball overlay during your drills.')),
+          const SizedBox(height: 4),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  isOverlayOn ? context.tr('Ball Overlay is visible') : context.tr('Ball Overlay is hidden'),
+                  style: const TextStyle(fontSize: 9, color: AuraColors.secondary),
+                ),
+              ),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: isOverlayOn ? AuraColors.red : Colors.white,
+                  side: BorderSide(
+                    color: isOverlayOn ? AuraColors.red.withValues(alpha: 0.5) : Colors.white24,
+                  ),
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                ),
+                onPressed: () {
+                  unawaited(state.setToggle('ball_overlay', !isOverlayOn));
+                  unawaited(state.setToggle('hide_ball', isOverlayOn));
+                  setDialogState(() {});
+                },
+                icon: Icon(
+                  isOverlayOn ? Icons.visibility_off : Icons.visibility,
+                  size: 14,
+                ),
+                label: Text(
+                  isOverlayOn ? context.tr('Hide Ball') : context.tr('Show Ball'),
+                  style: const TextStyle(fontSize: 9),
+                ),
+              ),
+            ],
+          ),
+        ],
+      );
     case 'crosshair':
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -426,8 +481,24 @@ Widget _buildEditor(BuildContext context, SetupToggle item, AppState state,
       return _rangeEditor(
           context.tr('Emulator sensitivity note'), id, state, 1, 200, '');
     case 'phone_dpi':
+    case 'device_dpi':
       return _rangeEditor(
           context.tr('Preferred device DPI note'), id, state, 200, 800, ' DPI');
+    case 'refresh_rate':
+      return _choiceEditor(context.tr('Display refresh rate'), id, state,
+          const <String>['60 Hz', '90 Hz', '120 Hz', '144 Hz']);
+    case 'battery_temp':
+      return _rangeEditor(
+          context.tr('Battery temperature monitor'), id, state, 20, 60, ' °C');
+    case 'storage_info':
+      return _rangeEditor(
+          context.tr('Storage capacity'), id, state, 16, 512, ' GB');
+    case 'hud_emu':
+      return _choiceEditor(context.tr('Emulator HUD spacing'), id, state,
+          const <String>['Compact', 'Balanced', 'Wide']);
+    case 'emu_dpi':
+      return _rangeEditor(
+          context.tr('Emulator DPI calibration'), id, state, 160, 640, ' DPI');
     case 'ai_sensi_aim':
       return _rangeEditor(
           context.tr('Practice sensitivity note'), id, state, 1, 200, '');

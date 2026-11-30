@@ -72,14 +72,14 @@ import UIKit
         return
       }
 
-      guard #available(iOS 18.0, *),
-            let windowScene = self?.window?.windowScene else {
-        result(false)
-        return
+      if #available(iOS 14.0, *),
+         let windowScene = self?.window?.windowScene ?? UIApplication.shared.connectedScenes.first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene {
+        SKStoreReviewController.requestReview(in: windowScene)
+        result(true)
+      } else {
+        SKStoreReviewController.requestReview()
+        result(true)
       }
-
-      AppStore.requestReview(in: windowScene)
-      result(true)
     }
     reviewChannel = channel
   }

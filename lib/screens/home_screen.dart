@@ -309,10 +309,11 @@ class HomeScreen extends StatelessWidget {
                         _ProFeatureBadge(label: context.tr('Pro')),
                         const SizedBox(width: 3),
                       ],
-                    Switch(
-                        value: state.toggle(item.id),
-                        onChanged: (value) =>
-                            _changeToggle(context, item, value)),
+                    AuraSwitch(
+                      value: state.toggle(item.id),
+                      onChanged: (value) =>
+                          _changeToggle(context, item, value),
+                    ),
                   ]),
               ],
             ),

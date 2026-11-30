@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../ads/ad_service.dart';
 import '../app_state.dart';
 import '../localization.dart';
 import '../purchases/pro_service.dart';
@@ -29,7 +30,14 @@ class _ProScreenState extends State<ProScreen> {
   @override
   void initState() {
     super.initState();
+    AuraAds.instance.pauseInterstitials();
     _loadProducts();
+  }
+
+  @override
+  void dispose() {
+    AuraAds.instance.resumeInterstitials();
+    super.dispose();
   }
 
   Future<void> _loadProducts() async {
@@ -237,13 +245,13 @@ class _ProScreenState extends State<ProScreen> {
                           end: Alignment.bottomRight,
                         ).createShader(bounds),
                         child: const Text(
-                          'UNLEASH GOD AIM',
+                          'Go Pro, Unlock All',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 28,
                             fontWeight: FontWeight.w900,
-                            letterSpacing: 2.4,
+                            letterSpacing: 2.0,
                           ),
                         ),
                       ),
@@ -515,28 +523,28 @@ class _ProScreenState extends State<ProScreen> {
             const Divider(height: 18, color: Color(0x1EFFFFFF)),
             _featureRow(
               icon: Icons.tune,
-              name: context.tr('Main Tools'),
+              name: context.tr('Sensi Pack'),
               proEnabled: true,
               freeEnabled: true,
             ),
             const Divider(height: 16, color: Color(0x14FFFFFF)),
             _featureRow(
               icon: Icons.developer_board,
-              name: context.tr('Device Infos'),
+              name: context.tr('Live Info'),
               proEnabled: true,
               freeEnabled: true,
             ),
             const Divider(height: 16, color: Color(0x14FFFFFF)),
             _featureRow(
-              icon: Icons.build_circle_outlined,
-              name: context.tr('Extra Tools'),
+              icon: Icons.gps_fixed,
+              name: context.tr('Pro Aim Tools'),
               proEnabled: true,
               freeEnabled: false,
             ),
             const Divider(height: 16, color: Color(0x14FFFFFF)),
             _featureRow(
               icon: Icons.block,
-              name: context.tr('Ad-free Experience'),
+              name: context.tr('No Ads'),
               proEnabled: true,
               freeEnabled: false,
             ),

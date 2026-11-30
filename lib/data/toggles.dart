@@ -22,6 +22,8 @@ const Set<String> proToggleIds = <String>{
   'fire_size',
   'ping_live',
   'hit_markers',
+  'fps_live',
+  'ball_overlay',
 };
 
 const List<ToggleGroup> toggleGroups = <ToggleGroup>[
@@ -96,6 +98,24 @@ const List<ToggleGroup> toggleGroups = <ToggleGroup>[
         'Saved overlay preference only',
         Icons.sports_baseball_outlined,
         'Choose whether your ball overlay preference is on or hidden. This app saves the setting but never draws a ball in Training.'),
+    SetupToggle(
+        'ball_colors',
+        'Ball Colors',
+        'Custom ball color palette',
+        Icons.palette_outlined,
+        'Choose a custom high-visibility color for your ball overlay.'),
+    SetupToggle(
+        'ball_settings',
+        'Ball Settings',
+        'Size, opacity, and dimensions',
+        Icons.tune,
+        'Adjust ball size and opacity for optimal training comfort.'),
+    SetupToggle(
+        'hide_ball',
+        'Hide Ball',
+        'Quickly hide overlay in drills',
+        Icons.visibility_off_outlined,
+        'Toggle ball overlay visibility during your training sessions.'),
   ]),
   ToggleGroup('Crosshair', <SetupToggle>[
     SetupToggle(
@@ -137,13 +157,49 @@ const List<ToggleGroup> toggleGroups = <ToggleGroup>[
         Icons.pan_tool_alt,
         'Build up gradually. Stop if a position causes discomfort or strain.'),
   ]),
-  ToggleGroup('Display', <SetupToggle>[
+  ToggleGroup('Device Info', <SetupToggle>[
     SetupToggle(
         'fps_live',
         'FPS',
         'Show an in-app FPS reading',
         Icons.speed,
         'Display your real-time frame rate during drills and sessions.'),
+    SetupToggle(
+        'refresh_rate',
+        'Refresh rate',
+        'Display refresh frequency',
+        Icons.refresh,
+        'Select or monitor target display refresh rate for optimal frame smoothness.'),
+    SetupToggle(
+        'battery_temp',
+        'Battery Temp',
+        'Device thermal status',
+        Icons.thermostat_outlined,
+        'Monitor battery temperature to prevent thermal throttling.'),
+    SetupToggle(
+        'storage_info',
+        'Storage',
+        'Internal device storage state',
+        Icons.storage_outlined,
+        'Monitor available device storage for optimal performance.'),
+    SetupToggle(
+        'device_dpi',
+        'Device DPI',
+        'Display density configuration',
+        Icons.grid_4x4,
+        'Target screen density settings for touch calibration and layout.'),
+    SetupToggle(
+        'hud_emu',
+        'HUD Emu',
+        'Emulator HUD configuration',
+        Icons.desktop_windows_outlined,
+        'Emulator control layout spacing and sizing presets.'),
+    SetupToggle(
+        'emu_dpi',
+        'Emu DPI',
+        'Emulator screen DPI setting',
+        Icons.screenshot_monitor_outlined,
+        'Target DPI calibration for emulator sessions.'),
     SetupToggle(
         'ram_live',
         'RAM',
@@ -190,6 +246,12 @@ Map<String, dynamic> defaultProfileValues() => <String, dynamic>{
       'ai_sensi_aim': 100,
       'aim_lock': false,
       'fps_live': false,
+      'refresh_rate': '120 Hz',
+      'battery_temp': 34,
+      'storage_info': 128,
+      'device_dpi': 420,
+      'hud_emu': 'Balanced',
+      'emu_dpi': 320,
       'ram_live': false,
       'ping_live': false,
       'gyro': 50,
@@ -207,6 +269,7 @@ Map<String, dynamic> defaultProfileValues() => <String, dynamic>{
       'aim_setup': 'Balanced',
       'ball_color': 'Red',
       'ball_size': 34,
+      'ball_opacity': 90,
       'crosshair_color': 'Lime',
       'crosshair_style': 'Precision',
       'crosshair_size': 32,

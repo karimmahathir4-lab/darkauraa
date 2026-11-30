@@ -1,10 +1,15 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:applovin_max/applovin_max.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:shared_preferences/shared_preferences.dart';
 
-/// AppLovin configuration supplied for the iOS app in the MAX dashboard.
+/// AppLovin configuration supplied for the iOS app in the MAX dashboard,
+/// with dynamic clicks-to-ad configuration loaded from GitHub and cached locally.
 class AuraAds {
   AuraAds._();
 
@@ -14,6 +19,11 @@ class AuraAds {
       '8RHCMxxZPei--AGwtM3E6OEev0RW51t-s1RrGEr0puTkrPT7XC7AEHoaUa2FCmJ3PTAJSVW2AeHBgIoA4MpNS-';
   static const String interstitialUnitId = '8219c18d887b7873';
   static const String rewardedUnitId = '8e6076993babb48f';
+
+  /// Remote config URL hosted on the repository:
+  static const String remoteConfigUrl =
+      'https://raw.githubusercontent.com/karimmahathir4-lab/darkauraa/main/config/ad_config.json';
+  static const String _cachedClicksKey = 'aura_ad_clicks_threshold';
 
   static const Set<String> rewardedToggleIds = <String>{
     'crosshair',
@@ -28,6 +38,7 @@ class AuraAds {
   bool _adsDisabled = false;
   bool _initializing = false;
   int _tapCount = 0;
+  int _clicksToShowAd = 4; // default threshold
   int _interstitialRetry = 0;
   int _rewardedRetry = 0;
   int _pauseDepth = 0;
@@ -38,10 +49,60 @@ class AuraAds {
 
   bool get supportsAds => defaultTargetPlatform == TargetPlatform.iOS;
   bool get isInitialized => _initialized;
+  int get clicksToShowAd => _clicksToShowAd;
 
   void setAdsDisabled(bool disabled) => _adsDisabled = disabled;
 
+  /// Loads configuration from local cache, then bundled asset, then fetches latest from GitHub.
+  Future<void> fetchAdConfig() async {
+    // 1. Read from SharedPreferences cache first
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final cached = prefs.getInt(_cachedClicksKey);
+      if (cached != null && cached > 0) {
+        _clicksToShowAd = cached;
+      }
+    } catch (_) {}
+
+    // 2. Read from bundled asset as reliable baseline
+    try {
+      final assetJson = await rootBundle.loadString('config/ad_config.json');
+      final data = jsonDecode(assetJson) as Map<String, dynamic>;
+      final assetClicks = data['clicks_to_show_ad'] as int?;
+      if (assetClicks != null && assetClicks > 0 && _clicksToShowAd == 4) {
+        _clicksToShowAd = assetClicks;
+      }
+    } catch (_) {}
+
+    // 3. Fetch latest live JSON from GitHub repo in the background
+    unawaited(_fetchRemoteAdConfig());
+  }
+
+  Future<void> _fetchRemoteAdConfig() async {
+    try {
+      final client = HttpClient();
+      client.connectionTimeout = const Duration(seconds: 5);
+      final request = await client.getUrl(Uri.parse(remoteConfigUrl));
+      final response = await request.close().timeout(const Duration(seconds: 5));
+
+      if (response.statusCode == 200) {
+        final body = await response.transform(utf8.decoder).join();
+        final data = jsonDecode(body) as Map<String, dynamic>;
+        final newClicks = data['clicks_to_show_ad'] as int?;
+        if (newClicks != null && newClicks > 0) {
+          _clicksToShowAd = newClicks;
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setInt(_cachedClicksKey, newClicks);
+        }
+      }
+    } catch (_) {
+      // Offline or network error: gracefully keep using cached / bundled value
+    }
+  }
+
   Future<void> initialize() async {
+    unawaited(fetchAdConfig());
+
     if (!supportsAds || _initialized || _initializing) return;
     _initializing = true;
     AppLovinMAX.setInterstitialListener(InterstitialListener(
@@ -107,7 +168,7 @@ class AuraAds {
       return;
     }
     _tapCount++;
-    if (_tapCount >= 4) {
+    if (_tapCount >= _clicksToShowAd) {
       _tapCount = 0;
       unawaited(_showInterstitialIfReady());
     }

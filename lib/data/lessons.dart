@@ -6,7 +6,8 @@ class Lesson {
       required this.minutes,
       required this.drillId,
       required this.paragraphs,
-      required this.takeaways});
+      required this.takeaways,
+      this.isPro = false});
   final String id;
   final String module;
   final String title;
@@ -14,6 +15,7 @@ class Lesson {
   final String drillId;
   final List<String> paragraphs;
   final List<String> takeaways;
+  final bool isPro;
 }
 
 const List<Lesson> lessons = <Lesson>[
@@ -39,6 +41,7 @@ const List<Lesson> lessons = <Lesson>[
       title: 'Crosshair Placement',
       minutes: 3,
       drillId: 'flick',
+      isPro: true,
       paragraphs: <String>[
         'Good aim often begins before a target appears. Keeping your crosshair near the height where an opponent could appear reduces the distance your hand must travel. As you move through a space, imagine likely openings and guide your view toward them. This is pre-aim: a quiet preparation that gives you more time to react without requiring a dramatic last-second flick.',
         'Use landmarks to keep your aim steady. Door frames, wall edges, and changes in floor height can help you estimate a consistent level. When approaching a corner, place the crosshair just beyond the edge you expect to clear, then move your view at a pace that lets you inspect each opening. Avoid staring at the floor while traveling unless the immediate situation requires it; your starting position determines how much correction you need later.',
@@ -103,6 +106,7 @@ const List<Lesson> lessons = <Lesson>[
       title: 'Scope Handling',
       minutes: 3,
       drillId: 'tap_target',
+      isPro: true,
       paragraphs: <String>[
         'A zoomed view changes how much of the scene you can see and how large a small hand movement appears. Use a little patience when entering a higher zoom level: settle your view, identify the target, and make a deliberate correction. Switching between zoom levels can feel unfamiliar because the visual scale changes. Give your eyes a moment to readjust instead of immediately making several fast movements.',
         'Different zoom levels may benefit from separate sensitivity choices in the game you use, but there is no universal formula. The simulated values shown in Device Infos are sample data only. If you tune your own setup, compare one zoom level at a time with the same simple movement. Look for control and repeatability, not just raw speed. A small, stable adjustment is easier to evaluate than a large change made during a stressful match.',
@@ -135,6 +139,7 @@ const List<Lesson> lessons = <Lesson>[
       title: 'Mindset and Consistency',
       minutes: 4,
       drillId: 'target_switch',
+      isPro: true,
       paragraphs: <String>[
         'A losing streak can make every mistake feel like proof that your setup or skill is broken. Pause before changing several things at once. A difficult match may reflect decisions, timing, teammates, or simple variation. Choose one moment to review: where was your attention, what did you expect, and what could you try differently next time? Keep the review curious rather than harsh. Specific notes create useful experiments; insults do not.',
         'Short sessions can build consistency while leaving room for recovery. Pick a small goal such as stopping cleanly on a target or staying relaxed through a set. When that goal is complete, you can stop even if you have not practiced for long. Rest helps attention recover. If focus fades or frustration rises, take a break rather than trying to force better performance from a tired hand.',

@@ -83,3 +83,130 @@ class RedGradientHeader extends StatelessWidget {
         child: child,
       );
 }
+
+class AuraSwitch extends StatelessWidget {
+  const AuraSwitch({
+    required this.value,
+    required this.onChanged,
+    this.width = 50.0,
+    this.height = 28.0,
+    super.key,
+  });
+
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final thumbSize = height - 6.0;
+    final enabled = onChanged != null;
+
+    return Semantics(
+      toggled: value,
+      child: GestureDetector(
+        onTap: enabled ? () => onChanged!(!value) : null,
+        behavior: HitTestBehavior.opaque,
+        child: AnimatedOpacity(
+          duration: const Duration(milliseconds: 180),
+          opacity: enabled ? 1.0 : 0.45,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 260),
+            curve: Curves.easeInOutCubic,
+            width: width,
+            height: height,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(height / 2),
+              gradient: value
+                  ? const LinearGradient(
+                      colors: [
+                        Color(0xFFFF3B47),
+                        Color(0xFFE11D2E),
+                        Color(0xFFB31220),
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    )
+                  : const LinearGradient(
+                      colors: [
+                        Color(0xFF1E1E24),
+                        Color(0xFF121216),
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+              border: Border.all(
+                color: value
+                    ? const Color(0xFFFF5E69)
+                    : const Color(0x38FFFFFF),
+                width: 1.2,
+              ),
+              boxShadow: value
+                  ? const [
+                      BoxShadow(
+                        color: Color(0x66E11D2E),
+                        blurRadius: 10,
+                        spreadRadius: 1,
+                        offset: Offset(0, 1),
+                      ),
+                    ]
+                  : const [
+                      BoxShadow(
+                        color: Color(0x88000000),
+                        blurRadius: 4,
+                        offset: Offset(0, 1),
+                      ),
+                    ],
+            ),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                AnimatedAlign(
+                  duration: const Duration(milliseconds: 260),
+                  curve: Curves.easeInOutCubic,
+                  alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 3.0),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 260),
+                      curve: Curves.easeInOutCubic,
+                      width: thumbSize,
+                      height: thumbSize,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: value ? Colors.white : const Color(0xFFC7C7CF),
+                        boxShadow: [
+                          BoxShadow(
+                            color: value
+                                ? const Color(0x55E11D2E)
+                                : const Color(0x88000000),
+                            blurRadius: value ? 8 : 4,
+                            spreadRadius: value ? 1 : 0,
+                            offset: const Offset(0, 1),
+                          ),
+                        ],
+                      ),
+                      child: Center(
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 260),
+                          width: value ? 6.0 : 4.0,
+                          height: value ? 6.0 : 4.0,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: value ? AuraColors.red : const Color(0xFF55555F),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+

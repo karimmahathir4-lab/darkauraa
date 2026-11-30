@@ -50,6 +50,7 @@ class AppState extends ChangeNotifier {
   };
   String sensitivityModel = 'iPhone 13';
   bool hasGeneratedSensitivityResults = false;
+  int generatorUsageCount = 0;
   List<Profile> profiles = <Profile>[];
   String? activeProfileId;
   Map<String, double> sensitivity = <String, double>{
@@ -107,6 +108,7 @@ class AppState extends ChangeNotifier {
     bestScores = await AuraStorage.readScores();
     history = await AuraStorage.readHistory();
     completedLessons = await AuraStorage.readLessons();
+    generatorUsageCount = await AuraStorage.readGeneratorUsageCount();
     profileValues = <String, dynamic>{
       ...defaultProfileValues(),
       ...await AuraStorage.readProfileValues(),
@@ -362,7 +364,9 @@ class AppState extends ChangeNotifier {
     sensitivityResults = Map<String, int>.of(values);
     sensitivityModel = model;
     hasGeneratedSensitivityResults = true;
+    generatorUsageCount++;
     notifyListeners();
+    AuraStorage.writeGeneratorUsageCount(generatorUsageCount);
   }
 
   void updateProfileValue(String id, dynamic value) {
@@ -461,6 +465,7 @@ class AppState extends ChangeNotifier {
     bestScores = <String, int>{};
     history = <Map<String, dynamic>>[];
     completedLessons = <String>{};
+    generatorUsageCount = 0;
     profileValues = defaultProfileValues();
     profiles = _seedProfiles();
     activeProfileId = profiles.first.id;

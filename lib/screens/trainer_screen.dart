@@ -54,7 +54,7 @@ class _TrainerScreenState extends State<TrainerScreen>
     with SingleTickerProviderStateMixin {
   late final Ticker _ticker;
 
-  TrainerMode _mode = TrainerMode.aimDrills;
+  TrainerMode _mode = TrainerMode.gameDrills;
   _AimMode _aimMode = _AimMode.direct;
   _Phase _phase = _Phase.idle;
 

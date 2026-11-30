@@ -4,12 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 enum TrainerMode {
+  gameDrills,
   aimDrills,
   moving,
   speed,
   reaction,
   daily,
-  gameDrills,
 }
 
 class ModeConfig {

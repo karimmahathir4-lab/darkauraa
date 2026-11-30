@@ -9,6 +9,7 @@ import '../theme.dart';
 import '../localization.dart';
 import '../app_state.dart';
 import '../data/iphone_profiles.dart';
+import 'pro_screen.dart';
 import 'widgets.dart';
 
 const List<String> _scopeNames = <String>[
@@ -100,6 +101,16 @@ class _DeviceInfoScreenState extends State<DeviceInfoScreen> {
           .toInt();
 
   Future<void> _generate() async {
+    // Free tier allows the first 2 generations, then requires Pro
+    if (widget.state.generatorUsageCount >= 2 && !widget.state.isPro) {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ProScreen(state: widget.state),
+        ),
+      );
+      if (!mounted || !widget.state.isPro) return;
+    }
+
     setState(() => _generating = true);
     await Future<void>.delayed(const Duration(milliseconds: 900));
     if (!mounted) return;
@@ -148,8 +159,45 @@ class _DeviceInfoScreenState extends State<DeviceInfoScreen> {
           child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-            SectionTitle(context.tr('Sensitivity Generator (simulated)'),
-                icon: Icons.tune),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: SectionTitle(context.tr('Sensitivity Generator'),
+                      icon: Icons.tune),
+                ),
+                if (!widget.state.isPro)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: widget.state.generatorUsageCount >= 2
+                          ? const Color(0x33E11D2E)
+                          : const Color(0x22FFFFFF),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: widget.state.generatorUsageCount >= 2
+                            ? AuraColors.red
+                            : const Color(0x44FFFFFF),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (widget.state.generatorUsageCount >= 2) ...[
+                          const Icon(Icons.workspace_premium, size: 12, color: Color(0xFFFFD700)),
+                          const SizedBox(width: 3),
+                          const Text('PRO', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Color(0xFFFFD700))),
+                        ] else ...[
+                          Text(
+                            '${2 - widget.state.generatorUsageCount} ${context.tr('Free left')}',
+                            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Colors.white70),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+              ],
+            ),
             const SizedBox(height: 14),
             _iphoneModelSelector(context),
             const SizedBox(height: 12),

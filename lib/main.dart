@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:in_app_review/in_app_review.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -243,13 +245,20 @@ class _AuraShellState extends State<AuraShell> {
     // Store before requesting: the OS may suppress the prompt, and the app
     // should still make this first-launch request only once.
     await preferences.setBool(requestedKey, true);
-    try {
-      final review = InAppReview.instance;
-      if (await review.isAvailable()) {
-        await review.requestReview();
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      try {
+        const MethodChannel('com.handcraft.darkaura/review')
+            .invokeMethod<bool>('requestReview');
+      } catch (_) {}
+    } else {
+      try {
+        final review = InAppReview.instance;
+        if (await review.isAvailable()) {
+          await review.requestReview();
+        }
+      } catch (_) {
+        // Native review availability is controlled by the platform/store.
       }
-    } catch (_) {
-      // Native review availability is controlled by the platform/store.
     }
   }
 

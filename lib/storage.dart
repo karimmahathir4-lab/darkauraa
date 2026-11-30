@@ -14,6 +14,17 @@ class AuraStorage {
   static const String onboardingKey = 'aura.onboarding_complete';
   static const String initialPaywallKey = 'aura.initial_paywall_seen';
   static const String selectedAppIconKey = 'aura.selected_app_icon';
+  static const String generatorUsageKey = 'aura.generator_usage_count';
+
+  static Future<int> readGeneratorUsageCount() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getInt(generatorUsageKey) ?? 0;
+  }
+
+  static Future<void> writeGeneratorUsageCount(int count) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(generatorUsageKey, count);
+  }
 
   static Future<String?> readSelectedAppIcon() async {
     final prefs = await SharedPreferences.getInstance();
