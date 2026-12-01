@@ -1,7 +1,7 @@
 {
-  "clicks_to_show_ad": 10,
+  "clicks_to_show_ad": 5,
   "interstitial_enabled": true,
   "rewarded_enabled": true,
-  "min_seconds_between_interstitials": 50,
+  "min_seconds_between_interstitials": 10,
   "version": 1
 }
